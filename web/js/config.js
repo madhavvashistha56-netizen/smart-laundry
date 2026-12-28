@@ -1,1 +1,1 @@
-window.API_BASE = 'http://localhost:4000/api';
+﻿window.API_BASE = 'https://smart-laundry-8gef.onrender.com/api';

@@ -7,3 +7,5 @@ android/build/
 web/node_modules/
 web/.next/
 web/dist/
+.vercel
+.env*
