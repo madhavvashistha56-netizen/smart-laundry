@@ -1,0 +1,4 @@
+const router=require('express').Router();const {query}=require('../db/pool');const {auth,allow}=require('../middleware/auth');
+router.get('/track/:code',async(req,res)=>{const r=await query('SELECT tracking_code,status,created_at,updated_at,delivery_slot,total,paid,(total-paid) balance FROM orders WHERE tracking_code=$1',[req.params.code]);if(!r.rowCount)return res.status(404).json({error:'Tracking code not found'});res.json(r.rows[0]);});
+router.get('/reports/overdue',auth,allow('owner','staff'),async(req,res)=>{const r=await query("SELECT o.id,o.tracking_code,o.status,o.delivery_slot,c.name customer_name,c.phone FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.status NOT IN ('completed','cancelled') AND o.delivery_slot < NOW() ORDER BY o.delivery_slot");res.json(r.rows);});
+module.exports=router;

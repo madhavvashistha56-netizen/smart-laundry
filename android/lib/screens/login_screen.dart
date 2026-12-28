@@ -1,0 +1,11 @@
+import 'package:flutter/material.dart';
+import '../services/api.dart';
+import 'home_screen.dart';
+class LoginScreen extends StatefulWidget { const LoginScreen({super.key}); @override State<LoginScreen> createState()=>_LoginScreenState(); }
+class _LoginScreenState extends State<LoginScreen>{
+ final email=TextEditingController(),password=TextEditingController();bool loading=false;String error='';
+ @override void initState(){super.initState();_check();}
+ Future<void> _check() async {await Api.loadToken();if(Api.token!=null&&mounted)Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>const HomeScreen()));}
+ Future<void> login() async {setState(()=>{loading=true,error=''});try{final d=await Api.request('/auth/login',method:'POST',body:{'email':email.text.trim(),'password':password.text});await Api.saveToken(d['token']);if(mounted)Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>const HomeScreen()));}catch(e){setState(()=>error=e.toString());}finally{if(mounted)setState(()=>loading=false);}}
+ @override Widget build(BuildContext context)=>Scaffold(body:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:420),child:Card(child:Padding(padding:const EdgeInsets.all(24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const Icon(Icons.local_laundry_service,size:54,color:Color(0xFF0C766E)),const SizedBox(height:12),Text('FreshFold',style:Theme.of(context).textTheme.headlineMedium,textAlign:TextAlign.center),const Text('Laundry operations made simple',textAlign:TextAlign.center),const SizedBox(height:28),TextField(controller:email,decoration:const InputDecoration(labelText:'Email',prefixIcon:Icon(Icons.email))),const SizedBox(height:12),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Password',prefixIcon:Icon(Icons.lock))),if(error.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(error,style:const TextStyle(color:Colors.red))),const SizedBox(height:20),FilledButton(onPressed:loading?null:login,child:Text(loading?'Signing in…':'Sign in')),const SizedBox(height:8),const Text('Create accounts on the web app or through the API.',textAlign:TextAlign.center,style:TextStyle(fontSize:12))])))))));
+}

@@ -1,0 +1,6 @@
+const router=require('express').Router(); const {query}=require('../db/pool'); const {auth,allow}=require('../middleware/auth');
+router.get('/',auth,async(req,res)=>{const r=await query('SELECT * FROM services WHERE active=true ORDER BY name');res.json(r.rows);});
+router.post('/',auth,allow('owner'),async(req,res)=>{const {name,pricing_type,price}=req.body;if(!name||!['item','weight'].includes(pricing_type)||!Number.isFinite(Number(price))||Number(price)<0)return res.status(400).json({error:'Invalid service'});const r=await query('INSERT INTO services(name,pricing_type,price) VALUES($1,$2,$3) RETURNING *',[name,pricing_type,price]);res.status(201).json(r.rows[0]);});
+router.put('/:id',auth,allow('owner'),async(req,res)=>{const {name,pricing_type,price,active}=req.body;const r=await query('UPDATE services SET name=COALESCE($1,name),pricing_type=COALESCE($2,pricing_type),price=COALESCE($3,price),active=COALESCE($4,active) WHERE id=$5 RETURNING *',[name,pricing_type,price,active,req.params.id]);if(!r.rowCount)return res.status(404).json({error:'Service not found'});res.json(r.rows[0]);});
+router.delete('/:id',auth,allow('owner'),async(req,res)=>{await query('UPDATE services SET active=false WHERE id=$1',[req.params.id]);res.json({ok:true});});
+module.exports=router;

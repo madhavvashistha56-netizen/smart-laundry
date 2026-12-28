@@ -1,0 +1,5 @@
+Add the following inside android/app/src/main/AndroidManifest.xml:
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.CAMERA"/>
+For local HTTP development, set android:usesCleartextTraffic="true" on the application tag.
+For production, use HTTPS and remove cleartext traffic.

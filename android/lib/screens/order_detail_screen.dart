@@ -1,0 +1,10 @@
+import 'package:flutter/material.dart';
+import '../services/api.dart';
+class OrderDetailScreen extends StatefulWidget{final String id;const OrderDetailScreen({super.key,required this.id});@override State<OrderDetailScreen> createState()=>_OrderDetailScreenState();}
+class _OrderDetailScreenState extends State<OrderDetailScreen>{Map data={};bool loading=true;
+ final stages=['washing','drying','ironing','quality_check','ready','completed'];
+ Future<void> load()async{try{final d=await Api.request('/orders/${widget.id}');setState(()=>data=d);}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}finally{setState(()=>loading=false);}}
+ @override void initState(){super.initState();load();}
+ Future<void> advance(String status)async{try{await Api.request('/orders/${widget.id}/status',method:'PATCH',body:{'status':status});await load();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}}
+ @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(data['tracking_code']??'Order details')),body:loading?const Center(child:CircularProgressIndicator()):ListView(padding:const EdgeInsets.all(16),children:[Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Status: ${data['status']}',style:Theme.of(context).textTheme.titleLarge),Text('Customer: ${data['customer_name']??''}'),Text('Total ₹${data['total']}  •  Paid ₹${data['paid']}  •  Due ₹${data['balance']}')]))),const Text('Garments',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),...(data['garments']??[]).map<Widget>((g)=>ListTile(leading:const Icon(Icons.checkroom),title:Text(g['item_name']),trailing:Text('× ${g['quantity']}'))),const SizedBox(height:12),const Text('Move to next stage',style:TextStyle(fontWeight:FontWeight.bold)),Wrap(spacing:8,children:stages.map((s)=>ActionChip(label:Text(s),onPressed:()=>advance(s))).toList())]));
+}
